@@ -27,6 +27,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract NetBridge.zip
         run: unzip -o NetBridge.zip -d extracted
+      - name: Fix private Android notification drawable reference
+        run: sed -i 's/android.R.drawable.stat_sys_tether_wifi/com.netbridge.app.R.drawable.ic_launcher_foreground/g' extracted/NetBridge/android/app/src/main/java/com/netbridge/app/service/NetBridgeService.kt
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
