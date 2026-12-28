@@ -1,9 +1,12 @@
-name: Build NetBridge (APK + Desktop Tests)
+name: Build NetBridge (APK + Desktop Tests + Release)
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   desktop-tests:
@@ -46,9 +49,33 @@ jobs:
       - name: Build Debug APK
         working-directory: extracted/NetBridge/android
         run: gradle assembleDebug --no-daemon
+      - name: Rename APK for release
+        run: cp extracted/NetBridge/android/app/build/outputs/apk/debug/app-debug.apk NetBridge-v1.0.0.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: NetBridge-debug-apk
-          path: extracted/NetBridge/android/app/build/outputs/apk/debug/app-debug.apk
+          path: NetBridge-v1.0.0.apk
           if-no-files-found: error
+      - name: Publish GitHub Release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: NetBridge v1.0.0
+          make_latest: "true"
+          body: |
+            ## NetBridge v1.0.0 — Android APK Release
+
+            Open-source, local-first internet sharing app (Kotlin + Jetpack Compose + Python Desktop Companion).
+
+            ### Direct Download
+            Download **`NetBridge-v1.0.0.apk`** below and install it on any Android 8.0+ (API 26+) device.
+
+            ### Highlights
+            - USB Tethering & System Wi-Fi Hotspot integration (official Android APIs)
+            - Local-Only Hotspot (`startLocalOnlyHotspot`) & Wi-Fi Direct (`WifiP2pManager`) support
+            - QR code pairing with HMAC-SHA256 challenge-response authentication
+            - Live download/upload speed sparkline & session data usage dashboard
+            - Opt-in authenticated HTTP/CONNECT proxy (disabled by default)
+            - Modern dark & light themes
+          files: NetBridge-v1.0.0.apk
